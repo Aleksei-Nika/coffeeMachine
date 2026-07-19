@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: darkolivegreen;
+}
+
+button {
+    width: 33%;
+    height: 50px;
+    border-radius: 12px;
+    border: 1px solid rgb(73, 56, 96);
+    background-color: blue;
+    font-family: monospace;
+    font-size: 14pt;
+    color: blanchedalmond;
+}
+
+button:active {
+    transform: translateY(3px);
+}
+
+.contener-progressbar {
+    background-color: grey;
+    width: 50vw;
+    height: 30px;
+    border: 2px solid grey;
+}
+
+.display-progressbar {
+    height: 30px;
+    background-color: blue;
+    text-align: left;
+    white-space: nowrap;
+    font-family: "Press Start 2P", system-ui;
+    color: blanchedalmond;
+    display: flex;
+    align-items: center;
+}
+
+.display-text {
+    background-color: blue;
+    width: 50vw;
+    height: 30px;
+    border: 2px solid grey;
+    text-align: center;
+    font-family: "Press Start 2P", system-ui;
+    color: blanchedalmond;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
