@@ -1,59 +1,34 @@
-import React, { useReducer, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import './style.css';
 
-const initState = {water: 1000, beans: 100, isBrewing: false, message: null};
+const initState = {water: 100, beans: 200, milk: 1000, isBrewing: false, message: null};
+const COFFEE_RECIPE = {Espresso: {water: 200, beans: 20},
+                        Latte: {water: 200, beans: 20, milk: 150}};
 
-const COFFEE_RECIPE = {water: 200, beans: 20};
-
-function reducer(state, action){
-    /// action{type:, water:, beans:}
-    switch (action.type){
-        case 'ADD_WATER':
-            if (state.water >= initState.water){
-                return {...state, message: 'Ёмкость для вода уже полная!'}
-            }
-            return {...state, water: initState.water, message: 'Вода добавлена'};
-        case 'ADD_BEANS':
-            if (state.beans >= initState.beans){
-                return {...state, message: 'Ёмкость для зёрен уже полная!'}
-            }
-            return {...state, beans: initState.beans, message: 'Зерна добавлены'};
-        case 'START_BREWING':
-            const itemMessage = [];
-            if (state.water < action.water){
-                itemMessage.push('Добавте воды');
-            }
-            if (state.beans < action.beans){
-                itemMessage.push('Добавте кофе');
-            }
-            if (itemMessage.length > 0){
-                return {...state, message: itemMessage.join(' '), isBrewing: false};
-            }
-            return {...state, isBrewing: true, message: 'Идёт приготовление кофе', water: state.water - action.water, beans: state.beans - action.beans};
-        case 'FINISH_BREWING':
-            return {...state,
-                message: 'Ваш кофе готов',
-                isBrewing: false}
-        default:
-            return state;
-    };
-};
 
 export function Coffee(){
-    const [state, dispatch] = useReducer(reducer, initState);
 
-    useEffect(() => {
-        if (state.isBrewing){
-            const timer = setTimeout(() => {
-                dispatch({type: 'FINISH_BREWING', water: 200, beans: 20});
-            }, 3000);
-            return () => clearTimeout(timer);
-        }
-    }, [state.isBrewing]);
+    const [stateWater, setWater] = useState(initState.water);
+    const [stateBeans, setBeans] = useState(initState.beans);
+    const [stateMilk, setMilk] = useState(initState.milk);
+    const [stateCoffeeType, setCoffeType] = useState('espresso');
+    const [stateStatus, setStatus] = useState('idle');
 
-    useEffect(() => {
-        if (state.message) console.log(state.message);
-    }, [state.message]);
+    const [stateMessage, setMessage] = useState; //для отображения сообщений (вне ТЗ)
+
+    const resourceMap = {water: stateWater,
+        beans: stateBeans,
+        milk: stateMilk};
+
+    function startBrewing(recipe){
+        const message = [];
+        Object.entries(recipe).forEach(([ingredient, value]) => {
+            if (resourceMap[ingredient] < value) {
+                message.push(`${ingredient}`);
+            }
+        
+        });
+    }
 
     return(
         <>
