@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import './style.css';
 
 const initState = {water: 100, beans: 200, milk: 1000, isBrewing: false, message: null};
-const COFFEE_RECIPE = {Espresso: {water: 200, beans: 20},
-                        Latte: {water: 200, beans: 20, milk: 150}};
+const COFFEE_RECIPE = {espresso: {water: 200, beans: 20},
+                        latte: {water: 200, beans: 20, milk: 150}};
 
 
 export function Coffee(){
@@ -26,9 +26,42 @@ export function Coffee(){
             if (resourceMap[ingredient] < value) {
                 message.push(`${ingredient}`);
             }
-        
         });
+        if (message.length > 0){
+            setMessage(message.join(', '));
+            setStatus('error');
+            return false;
+        }
+        setStatus('brewing');
+        return true;
     }
+
+    useEffect(() => {
+        switch(stateCoffeeType){
+            
+        }
+    }, [stateCoffeeType]);
+
+    useEffect(() => {
+        switch(stateStatus){
+            case 'ready':
+                const timer = setTimeout(() => {
+                    setStatus('idle');
+                }, 5000);
+                return () => clearTimeout(timer); 
+            case 'brewing':
+                const timer = setTimeout(() => {
+                    setStatus('ready');
+                }, 3000);
+                return () => clearTimeout(timer);
+            case 'error':
+                console.log(stateMessage);
+            default:
+                return;
+        }
+    }, [stateStatus]);
+
+
 
     return(
         <>
