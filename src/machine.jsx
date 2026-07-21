@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import './style.css';
 
 const initState = {water: 100, beans: 200, milk: 1000, isBrewing: false, message: null};
-const COFFEE_RECIPE = {espresso: {water: 200, beans: 20},
-                        latte: {water: 200, beans: 20, milk: 150}};
+const COFFEE_RECIPE = {espresso: {water: 20, beans: 20},
+                        latte: {water: 10, beans: 20, milk: 150}};
 
 
 export function Coffee(){
@@ -16,14 +16,16 @@ export function Coffee(){
 
     const [stateMessage, setMessage] = useState(); //для отображения сообщений (вне ТЗ)
 
-    const resourceMap = {water: stateWater,
-        beans: stateBeans,
-        milk: stateMilk};
+    const resourceMap = {water: {state: stateWater, set: setWater},
+        beans: {state: stateBeans, set: setBeans},
+        milk: {state: stateMilk, set: setMilk}};
+
     // набудущее
     function startBrewing(recipe){
         const message = [];
         Object.entries(recipe).forEach(([ingredient, value]) => {
-            if (resourceMap[ingredient] < value) {
+            console.log(ingredient, resourceMap[ingredient].state, value);
+            if (resourceMap[ingredient].state < value) {
                 message.push(`${ingredient}`);
             }
         });
@@ -33,6 +35,7 @@ export function Coffee(){
             return false;
         }
         setStatus('brewing');
+
         return true;
     }
 
@@ -49,6 +52,9 @@ export function Coffee(){
             case 'brewing':
                 const timer2 = setTimeout(() => {
                     setStatus('ready');
+                    Object.entries(COFFEE_RECIPE[stateCoffeeType]).forEach(([ingredient, value]) => {
+                        resourceMap[ingredient].set(resourceMap[ingredient].state - value);
+                    });
                 }, 3000);
                 cleanupTimer = timer2;
                 break;
@@ -78,32 +84,37 @@ export function Coffee(){
                 <div onClick={() => setCoffeType('latte')}>
                     🥛latte
                 </div>
-            </div>
-            <div>
-                <div className='contener-progressbar'>
-                    <div className='display-progressbar' style={{width: `${stateWater/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
-                        Вода: {stateWater}
-                    </div>
-                </div>
-                <div className='contener-progressbar'>
-                    <div className='display-progressbar' style={{width: `${stateBeans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
-                        Зерна: {stateBeans}
-                    </div>
-                </div>
-                <div className='contener-progressbar'>
-                    <div className='display-progressbar' style={{width: `${stateMilk/initState.milk*100}%`, transition: 'width 0.5s ease-in-out'}}>
-                        Молоко: {stateMilk}
-                    </div>
-                </div>
-                <div className="display-text">
-                    {stateMessage ? stateMessage : 'Готов к приготовлению кофе'}
+                <div>
+                    {stateStatus}
                 </div>
             </div>
-            <div>
-                <button onClick = {() => startBrewing(COFFEE_RECIPE[stateCoffeeType])}>старт</button>
-                <button onClick = {() => setWater(initState.water)}>добавить воды</button>
-                <button onClick = {() => setBeans(initState.beans)}>добавить кофе</button>
-                <button onClick = {() => setMilk(initState.milk)}>добавить молока</button>
+            <div >
+                <div>
+                    <div className='contener-progressbar'>
+                        <div className='display-progressbar' style={{width: `${stateWater/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
+                            Вода: {stateWater}
+                        </div>
+                    </div>
+                    <div className='contener-progressbar'>
+                        <div className='display-progressbar' style={{width: `${stateBeans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
+                            Зерна: {stateBeans}
+                        </div>
+                    </div>
+                    <div className='contener-progressbar'>
+                        <div className='display-progressbar' style={{width: `${stateMilk/initState.milk*100}%`, transition: 'width 0.5s ease-in-out'}}>
+                            Молоко: {stateMilk}
+                        </div>
+                    </div>
+                    <div className="display-text">
+                        {stateMessage ? stateMessage : 'Готов к приготовлению кофе'}
+                    </div>
+                </div>
+                <div>
+                    <button onClick = {() => startBrewing(COFFEE_RECIPE[stateCoffeeType])}>старт</button>
+                    <button onClick = {() => setWater(initState.water)}>добавить воды</button>
+                    <button onClick = {() => setBeans(initState.beans)}>добавить кофе</button>
+                    <button onClick = {() => setMilk(initState.milk)}>добавить молока</button>
+                </div>
             </div>
         </>
     );
