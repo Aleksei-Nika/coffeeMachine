@@ -14,12 +14,12 @@ export function Coffee(){
     const [stateCoffeeType, setCoffeType] = useState('espresso');
     const [stateStatus, setStatus] = useState('idle');
 
-    const [stateMessage, setMessage] = useState; //для отображения сообщений (вне ТЗ)
+    const [stateMessage, setMessage] = useState(); //для отображения сообщений (вне ТЗ)
 
     const resourceMap = {water: stateWater,
         beans: stateBeans,
         milk: stateMilk};
-
+    // набудущее
     function startBrewing(recipe){
         const message = [];
         Object.entries(recipe).forEach(([ingredient, value]) => {
@@ -36,61 +36,74 @@ export function Coffee(){
         return true;
     }
 
-    useEffect(() => {
-        switch(stateCoffeeType){
-            
-        }
-    }, [stateCoffeeType]);
 
     useEffect(() => {
+        let cleanupTimer;
         switch(stateStatus){
             case 'ready':
-                const timer = setTimeout(() => {
+                const timer1 = setTimeout(() => {
                     setStatus('idle');
                 }, 5000);
-                return () => clearTimeout(timer); 
+                cleanupTimer = timer1;
+                break;
             case 'brewing':
-                const timer = setTimeout(() => {
+                const timer2 = setTimeout(() => {
                     setStatus('ready');
                 }, 3000);
-                return () => clearTimeout(timer);
+                cleanupTimer = timer2;
+                break;
             case 'error':
                 console.log(stateMessage);
+                break;
             default:
                 return;
+        }
+        return () => {
+            if (cleanupTimer){
+                clearTimeout(cleanupTimer);
+            }
         }
     }, [stateStatus]);
 
 
-
     return(
         <>
-            <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden'}}>
+            <div>
+                <h1>Coffee</h1>
+            </div>
+            <div>
+                <div onClick={() => setCoffeType('espresso')}>
+                    ☕Espresso
+                </div>
+                <div onClick={() => setCoffeType('latte')}>
+                    🥛latte
+                </div>
+            </div>
+            <div>
                 <div className='contener-progressbar'>
-                    <div className='display-progressbar' style={{width: `${state.water/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
-                        Вода: {state.water}
+                    <div className='display-progressbar' style={{width: `${stateWater/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
+                        Вода: {stateWater}
                     </div>
                 </div>
                 <div className='contener-progressbar'>
-                    <div className='display-progressbar' style={{width: `${state.beans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
-                        Зерна: {state.beans}
+                    <div className='display-progressbar' style={{width: `${stateBeans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
+                        Зерна: {stateBeans}
+                    </div>
+                </div>
+                <div className='contener-progressbar'>
+                    <div className='display-progressbar' style={{width: `${stateMilk/initState.milk*100}%`, transition: 'width 0.5s ease-in-out'}}>
+                        Молоко: {stateMilk}
                     </div>
                 </div>
                 <div className="display-text">
-                {state.message ? state.message : 'Готов к приготовлению кофе'} 
+                    {stateMessage ? stateMessage : 'Готов к приготовлению кофе'}
                 </div>
-                <div>
-                    <button
-                        onClick={() => {dispatch({type: 'START_BREWING', water: COFFEE_RECIPE.water, beans: COFFEE_RECIPE.beans})}}>
-                        Приготовить кофе
-                    </button>
-                    <button onClick={() => {dispatch({type: 'ADD_WATER'})}}>
-                        Добавить воду
-                    </button>
-                    <button onClick={() => {dispatch({type: 'ADD_BEANS'})}}>
-                        Добавить зерна
-                    </button>
-                </div>
+            </div>
+            <div>
+                <button onClick = {() => startBrewing(COFFEE_RECIPE[stateCoffeeType])}>старт</button>
+                <button onClick = {() => setWater(initState.water)}>добавить воды</button>
+                <button onClick = {() => setBeans(initState.beans)}>добавить кофе</button>
+                <button onClick = {() => setMilk(initState.milk)}>добавить молока</button>
             </div>
         </>
     );
