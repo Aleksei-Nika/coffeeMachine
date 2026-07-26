@@ -17,7 +17,6 @@ export function Coffee(){
     const [stateCoffeeType, setCoffeType] = useState('espresso');
     const [stateStatus, setStatus] = useState('idle');
 
-    const [stateMissingResources, setMissingResources] = useState([]);
     const [stateMessage, setMessage] = useState(); //для отображения сообщений (вне ТЗ)
 
     // интерфейс для проверки нужного количества ресурсов,
@@ -26,24 +25,55 @@ export function Coffee(){
         beans: {state: stateBeans, set: setBeans},
         milk: {state: stateMilk, set: setMilk}};
 
-    useEffect(() => {
+    function checkoutResources(){
         let missingResources = [];
         Object.entries(COFFEE_RECIPE[stateCoffeeType]).forEach(([ingredient, value]) => {
                 if (resourceMap[ingredient].state < value) {
                     missingResources.push(`${ingredient}`);
                     }});
-        setMissingResources(missingResources);
+        return missingResources;
+    }
+
+    function resourcesSetStatus(){
+        if (stateStatus === 'error' || stateStatus === 'idle' ){
+            const result = checkoutResources();
+            if (result.length > 0){
+                setStatus('error');
+                setMessage(`Не хватает ${result.join(', ')}`);
+            } else {
+                setStatus('idle');
+                setMessage('Готов к приготовлению кофе');
+            }
+        }
+    }
+
+    function addResource(event){
+        const resource = event.target.dataset.resource;
+        resourceMap[resource].set(initState[resource]);
+    }
+
+    useEffect(() => {
+        if (stateStatus === 'error' || stateStatus === 'idle' ){
+            const result = checkoutResources();
+            if (result.length > 0){
+                setStatus('error');
+                setMessage(`Не хватает ${result.join(', ')}`);
+            } else {
+                setStatus('idle');
+                setMessage('Готов к приготовлению кофе');
+            }
+        }
     }, [stateWater, stateBeans, stateMilk, stateCoffeeType]);
 
     // один useEffect, по логике похож на reduser
     useEffect(() => {
         let cleanupTimer;
-        console.log(stateStatus, stateWater, stateBeans, stateMilk, stateMissingResources);
+        console.log(stateStatus, stateWater, stateBeans, stateMilk, checkoutResources());
         switch(stateStatus){
             case 'ready':
-                setMessage(`Ваш ${stateCoffeeType} готов!`);
+                setMessage(`Ваш кофе готов!`);
                 let func;
-                if (stateMissingResources.length === 0){
+                if (checkoutResources().length === 0){
                     func = () => {
                         setStatus('idle');
                     }
@@ -53,30 +83,22 @@ export function Coffee(){
                     }
                 }
                 const timer1 = setTimeout(func, 5000);
-                // const timer1 = setTimeout(() => {
-                //     if (stateMissingResources.length === 0){
-                //         setStatus('idle');
-                //     } else {
-                //         setStatus('error');
-                //     }
-                // }, 5000);
                 cleanupTimer = timer1;
                 break;
             case 'brewing':
                 setMessage(`${stateCoffeeType} готовится...`);
                 const timer2 = setTimeout(() => {
                     Object.entries(COFFEE_RECIPE[stateCoffeeType]).forEach(([ingredient, value]) => {
-                        resourceMap[ingredient].set(prev => prev - value);  //resourceMap[ingredient].state - value
+                        resourceMap[ingredient].set(prev => prev - value)});  //resourceMap[ingredient].state - value
                     setStatus('ready');
-                    });
                 }, 3000);
                 cleanupTimer = timer2;
                 break;
             case 'error':
-                if (stateMissingResources.length === 0){
+                if (checkoutResources().length === 0){
                     setStatus('idle');
                 }
-                setMessage(`Не хватает ${stateMissingResources.join(', ')}`);
+                setMessage(`Не хватает ${checkoutResources().join(', ')}`);
                 console.log(stateMessage);
                 break;
             case 'idle':
@@ -90,7 +112,7 @@ export function Coffee(){
                 clearTimeout(cleanupTimer);
             }
         }
-    }, [stateStatus, stateMissingResources]);
+    }, [stateStatus]);
 
 
     return(
@@ -132,25 +154,28 @@ export function Coffee(){
                 </div>
                 <div>
                     <button 
-                        style={{backgroundColor: stateMissingResources.length === 0 ? '#dccb90' : 'grey'}}
-                        onClick = {() => stateMissingResources.length === 0 ? setStatus('brewing') : null}>
+                        style={{backgroundColor: checkoutResources().length === 0 ? '#dccb90' : 'grey'}}
+                        onClick = {() => checkoutResources().length === 0 ? setStatus('brewing') : null}>
                         старт
                     </button>
                     {/* Добавление ресурсов происходит на полный установленный объём,
                     это дает возможность не переполнять ресурсы сверх объема кофемашины*/}
-                    <button 
-                        style={{backgroundColor: stateMissingResources.includes('water') ? 'blue' : '#dccb90'}}
-                        onClick = {() => setWater(initState.water)}>
+                    <button
+                        data-resource = 'water'
+                        style={{backgroundColor: checkoutResources().includes('water') ? 'blue' : '#dccb90'}}
+                        onClick = {addResource}>
                         добавить воды
                     </button>
                     <button 
-                        style={{backgroundColor: stateMissingResources.includes('beans') ? 'blue' : '#dccb90'}}
-                        onClick = {() => setBeans(initState.beans)}>
+                        data-resource = 'beans'
+                        style={{backgroundColor: checkoutResources().includes('beans') ? 'blue' : '#dccb90'}}
+                        onClick = {addResource}>
                         добавить кофе
                     </button>
                     <button
-                        style={{backgroundColor: stateMissingResources.includes('milk') ? 'blue' : '#dccb90'}}
-                        onClick = {() => setMilk(initState.milk)}>
+                        data-resource = 'milk'
+                        style={{backgroundColor: checkoutResources().includes('milk') ? 'blue' : '#dccb90'}}
+                        onClick = {addResource}>
                         добавить молока
                     </button>
                 </div>
