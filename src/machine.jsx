@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import './style.css';
+import styles from './style.module.css';
 
 // начальное значение ресурсов, вынес отдельно, брать с одного места
 const initState = {water: 100, beans: 200, milk: 1000};
@@ -71,7 +71,8 @@ export function Coffee(){
         console.log(stateStatus, stateWater, stateBeans, stateMilk, checkoutResources());
         switch(stateStatus){
             case 'ready':
-                setMessage(`Ваш кофе готов!`);
+                setMessage('Кофе готов!');
+                console.log('Кофе готов!');
                 let func;
                 if (checkoutResources().length === 0){
                     func = () => {
@@ -114,6 +115,9 @@ export function Coffee(){
         }
     }, [stateStatus]);
 
+    function getStyleProgressbar(data){
+        return checkoutResources().includes(data) ? 'display-progressbar display-progressbar-non-resources' : 'display-progressbar display-progressbar-yes-resources';
+    }
 
     return(
         <>
@@ -123,17 +127,20 @@ export function Coffee(){
             <div className = {stateStatus === 'brewing' ? 'animation-shaking' : ''}>
                 <div>
                     <div className='contener-progressbar'>
-                        <div className='display-progressbar' style={{width: `${stateWater/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
-                            Water: {stateWater}
+                        <div className={getStyleProgressbar('water')}
+                        style={{width: `${stateWater/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
+                            Water: {stateWater}%
                         </div>
                     </div>
                     <div className='contener-progressbar'>
-                        <div className='display-progressbar' style={{width: `${stateBeans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
+                        <div className={getStyleProgressbar('beans')}
+                        style={{width: `${stateBeans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
                             Beans: {stateBeans}
                         </div>
                     </div>
                     <div className='contener-progressbar'>
-                        <div className='display-progressbar' style={{width: `${stateMilk/initState.milk*100}%`, transition: 'width 1.5s ease-in-out'}}>
+                        <div className={getStyleProgressbar('milk')}
+                        style={{width: `${stateMilk/initState.milk*100}%`, transition: 'width 1.5s ease-in-out'}}>
                             Milk: {stateMilk}
                         </div>
                     </div>
@@ -154,7 +161,7 @@ export function Coffee(){
                 </div>
                 <div>
                     <button 
-                        style={{backgroundColor: checkoutResources().length === 0 ? '#dccb90' : 'grey'}}
+                        style={{backgroundColor: checkoutResources().length === 0 ? '#dccb90' : 'red'}}
                         onClick = {() => checkoutResources().length === 0 ? setStatus('brewing') : null}>
                         старт
                     </button>
