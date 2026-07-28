@@ -23,14 +23,14 @@ button:active {
     transform: translateY(3px);
 }
 
-.contener-progressbar {
+.contenerProgressbar {
     background-color: grey;
     width: 50vw;
     height: 30px;
     border: 2px solid grey;
 }
 
-.display-progressbar {
+.displayProgressbar {
     height: 30px;
     background-color: blue;
     text-align: left;
@@ -41,7 +41,7 @@ button:active {
     align-items: center;
 }
 
-.display-text {
+.displayText {
     background-color: blue;
     width: 50vw;
     height: 30px;

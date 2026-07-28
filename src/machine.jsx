@@ -1,5 +1,5 @@
 import React, { useReducer, useEffect } from "react";
-import './style.css';
+import styles from './style.module.css';
 
 const initState = {water: 1000, beans: 100, isBrewing: false, message: null};
 
@@ -58,17 +58,17 @@ export function Coffee(){
     return(
         <>
             <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden'}}>
-                <div className='contener-progressbar'>
-                    <div className='display-progressbar' style={{width: `${state.water/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
+                <div className={styles.contenerProgressbar}>
+                    <div className={styles.displayProgressbar} style={{width: `${state.water/initState.water*100}%`, transition: 'width 2.0s ease-in-out 0.5s'}}>
                         Вода: {state.water}
                     </div>
                 </div>
-                <div className='contener-progressbar'>
-                    <div className='display-progressbar' style={{width: `${state.beans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
+                <div className={styles.contenerProgressbar}>
+                    <div className={styles.displayProgressbar} style={{width: `${state.beans/initState.beans*100}%`, transition: 'width 0.5s ease-in-out'}}>
                         Зерна: {state.beans}
                     </div>
                 </div>
-                <div className="display-text">
+                <div className={styles.displayText}>
                 {state.message ? state.message : 'Готов к приготовлению кофе'} 
                 </div>
                 <div>
